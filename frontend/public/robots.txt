@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /student
+Disallow: /payment
+Sitemap: https://YOUR-DOMAIN.com/sitemap.xml

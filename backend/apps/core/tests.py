@@ -1,0 +1,70 @@
+import os
+from unittest import mock
+from django.test import TestCase
+from rest_framework.test import APIClient
+from config.envutils import clean_host, clean_origin
+from apps.courses.bootstrap import bootstrap, ensure_course
+from apps.courses.models import Course, Module
+from apps.users.models import User
+
+
+class EnvCleaningTests(TestCase):
+    def test_origins_and_hosts_are_normalised(self):
+        self.assertEqual(clean_origin("steph.onrender.com/"), "https://steph.onrender.com")
+        self.assertEqual(clean_origin("https://steph.onrender.com/admin/"), "https://steph.onrender.com")
+        self.assertEqual(clean_origin('"http://localhost:5173/"'), "http://localhost:5173")
+        self.assertEqual(clean_host("https://api.onrender.com/"), "api.onrender.com")
+        self.assertEqual(clean_host("api.onrender.com"), "api.onrender.com")
+
+
+class BootstrapTests(TestCase):
+    def test_creates_one_published_course_and_is_idempotent(self):
+        bootstrap(); bootstrap(); bootstrap()
+        self.assertEqual(Course.objects.count(), 1)
+        self.assertTrue(Course.objects.get().is_published)
+        self.assertEqual(Module.objects.count(), 6)
+
+    def test_never_creates_a_second_course_when_one_has_another_slug(self):
+        Course.objects.create(slug="my-own-slug", is_published=False)
+        _, log = ensure_course()
+        self.assertEqual(Course.objects.count(), 1)
+        self.assertFalse(Course.objects.get().is_published)
+        self.assertTrue(any("NOT published" in l for l in log))
+
+    def test_publish_flag_publishes_existing_course(self):
+        Course.objects.create(slug="x", is_published=False)
+        ensure_course(publish_existing=True)
+        self.assertTrue(Course.objects.get().is_published)
+
+    def test_admin_from_env_is_created_then_left_alone(self):
+        env = {"ADMIN_EMAIL": "Boss@Example.com", "ADMIN_PASSWORD": "a-long-password-1"}
+        with mock.patch.dict(os.environ, env):
+            bootstrap(); bootstrap()
+        u = User.objects.get(email="boss@example.com")
+        self.assertEqual((u.role, u.is_staff, u.is_superuser), ("admin", True, True))
+        self.assertEqual(User.objects.count(), 1)
+        self.assertTrue(u.check_password("a-long-password-1"))
+        with mock.patch.dict(os.environ, {**env, "ADMIN_PASSWORD": "another-long-password"}):
+            bootstrap()  # no ADMIN_RESET_PASSWORD -> password unchanged
+        u.refresh_from_db()
+        self.assertTrue(u.check_password("a-long-password-1"))
+
+
+class HealthAndCacheTests(TestCase):
+    def test_health_is_public_and_api_is_no_store(self):
+        r = APIClient().get("/api/health/")
+        self.assertEqual(r.status_code, 200)
+        self.assertIn("no-store", r["Cache-Control"])
+        self.assertIn("course_published", r.json())
+
+    def test_diagnostics_is_admin_only(self):
+        s = User.objects.create_user("s@x.com", "Passw0rd!x", full_name="S")
+        c = APIClient()
+        self.assertEqual(c.get("/api/admin/diagnostics/").status_code, 401)
+        c.force_login(s)
+        self.assertEqual(c.get("/api/admin/diagnostics/").status_code, 403)
+        a = User.objects.create_superuser("a@x.com", "Passw0rd!x", full_name="A")
+        c.force_login(a)
+        r = c.get("/api/admin/diagnostics/")
+        self.assertEqual(r.status_code, 200)
+        self.assertNotIn("sk_", r.content.decode())
