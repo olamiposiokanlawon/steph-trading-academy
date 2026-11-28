@@ -12,8 +12,12 @@ class CourseSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Course
-        fields = ["id", "title", "slug", "description", "early_bird_price", "regular_price", "promo_active",
-                  "duration_weeks", "is_published", "current_price"]
+        fields = [
+            "id", "title", "slug", "description",
+            "early_bird_price", "regular_price", "promo_active",
+            "early_bird_ends_at", "early_bird_active",
+            "duration_weeks", "is_published", "current_price",
+        ]
 
     def validate(self, a):
         for k in ("early_bird_price", "regular_price"):
