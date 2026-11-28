@@ -106,7 +106,9 @@ USE_S3_STORAGE = bool(S3_BUCKET_PUBLIC and S3_BUCKET_PRIVATE and S3_ACCESS_KEY_I
 if USE_S3_STORAGE:
     STORAGES["default"] = {"BACKEND": "storages.backends.s3.S3Storage", "OPTIONS": {
         "bucket_name": S3_BUCKET_PUBLIC, "access_key": S3_ACCESS_KEY_ID, "secret_key": S3_SECRET_ACCESS_KEY,
-        "endpoint_url": S3_ENDPOINT_URL or None, "region_name": S3_REGION, "querystring_auth": False,
+        "endpoint_url": S3_ENDPOINT_URL or None, "region_name": S3_REGION, 
+         "location": "project",
+        "querystring_auth": False,
         "file_overwrite": False, "default_acl": None,
         "custom_domain": S3_PUBLIC_BASE_URL.replace("https://", "").replace("http://", "") or None}}
 DATA_UPLOAD_MAX_MEMORY_SIZE = 30 * 1024 * 1024
