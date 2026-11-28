@@ -17,7 +17,11 @@ def _request(method, path, **kw):
     except requests.RequestException as e:
         raise PaystackError("network") from e
     if r.status_code >= 500:
-        raise PaystackError("upstream")
+        try:
+            message = r.json().get("message", "")
+        except ValueError:
+            message = r.text[:200]
+        raise PaystackError(f"upstream:{r.status_code}:{message}")
     try:
         return r.status_code, r.json()
     except ValueError as e:
