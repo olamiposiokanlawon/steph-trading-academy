@@ -3,6 +3,8 @@ import Button from "./Button";
 import Photo from "./Photo";
 import Reveal from "./Reveal";
 import { useSite } from "../context/SiteContext";
+import useEarlyBird from "../hooks/useEarlyBird";
+import Countdown from "./Countdown";
 import { naira } from "../utils/format";
 import { FAQS, FEATURES, INCLUDES, STEPS, WEEKS, RISK } from "../content/copy";
 
@@ -26,23 +28,25 @@ export function Stats() {
 
 export function Pricing() {
   const { course } = useSite();
+  const eb = useEarlyBird(course);
   return (
     <section id="pricing" className="pricing-sec"><div className="wrap">
       <Reveal><Eyebrow>Pricing</Eyebrow><h2>One programme. One clear price.</h2></Reveal>
-      <Reveal className="pricing">
+      <Reveal className="pricing" style={eb.active ? undefined : { gridTemplateColumns: "1fr", maxWidth: 560 }}>
         <div className="main">
-          {course.promo_active && <span className="badge-gold">Early Bird</span>}
-          <div className="amt">{naira(course.price)}</div>
+          {eb.active && <span className="badge-gold">Early Bird</span>}
+          <div className="amt">{naira(eb.price)}</div>
+          <Countdown eb={eb} dark />
           <p className="muted-on-dark">{course.title}</p>
           <ul>{INCLUDES.map((i) => <li key={i}>{i}</li>)}</ul>
           <Button to="/enrol" variant="gold">Enrol Now</Button>
-          {course.promo_active && <p className="note-dark">Early-bird pricing applies while the promotion runs.</p>}
+          {eb.active && <p className="note-dark">Early-bird pricing applies while the promotion runs.</p>}
         </div>
-        <div className="alt">
+        {eb.active && <div className="alt">
           <span className="eyebrow">Regular promotional price</span>
-          <div className="amt strike">{naira(course.regular_price)}</div>
+          <div className="amt strike">{naira(eb.regularPrice)}</div>
           <p className="note">Pay securely with Paystack (card, transfer, USSD) or by direct bank transfer.</p>
-        </div>
+        </div>}
       </Reveal>
     </div></section>
   );
@@ -106,13 +110,14 @@ export function Faq({ limit }) {
 
 export function CtaBanner() {
   const { settings: s, course } = useSite();
+  const eb = useEarlyBird(course);
   return (
     <section className="cta-banner"><div className="wrap cta-grid">
       <Reveal className="cta-copy">
         <Eyebrow>Ready when you are</Eyebrow>
         <h2>Start learning forex the clear, structured way.</h2>
         <p>Join {s.founder_name} and a community of learners for six weeks of lessons, demonstrations and guidance.</p>
-        <div className="ctas"><Button to="/enrol" variant="gold">Enrol Now — {naira(course.price)}</Button><Button to="/course" variant="ghost-light">Explore the Programme</Button></div>
+        <div className="ctas"><Button to="/enrol" variant="gold">Enrol Now — {naira(eb.price)}</Button><Button to="/course" variant="ghost-light">Explore the Programme</Button></div>
       </Reveal>
       <Photo className="cta-photo" src={s.band_image || s.hero_image} label={`${s.founder_name} — banner photo`} alt={`${s.founder_name}, founder of ${s.brand_name}`} />
     </div></section>

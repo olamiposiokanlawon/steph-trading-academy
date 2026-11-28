@@ -1,4 +1,5 @@
 import logging
+import threading
 from django.conf import settings
 from django.core.mail import EmailMultiAlternatives
 
@@ -14,15 +15,19 @@ def _wrap(title, body_html, cta_text=None, cta_url=None):
             f'<p style="font:12px Arial;color:#777;margin-top:30px">Steph Trading Academy. Trading involves risk; no profits are guaranteed.</p></div></div>')
 
 
-def send(to, subject, text, html):
+def _deliver(to, subject, text, html):
     try:
         msg = EmailMultiAlternatives(subject, text, settings.DEFAULT_FROM_EMAIL, [to])
         msg.attach_alternative(html, "text/html")
-        msg.send(fail_silently=False)
-        return True
+        msg.send(fail_silently=False)  # bounded by EMAIL_TIMEOUT in settings
     except Exception:  # never break a payment flow because email failed
         log.exception("Email send failed to %s", to)
-        return False
+
+
+def send(to, subject, text, html):
+    """Fire-and-forget: a slow or blocked SMTP server must never hold up (or time out) a payment/verify request."""
+    threading.Thread(target=_deliver, args=(to, subject, text, html), daemon=True).start()
+    return True
 
 
 def send_payment_confirmation(user, payment):

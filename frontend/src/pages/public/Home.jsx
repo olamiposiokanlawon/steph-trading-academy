@@ -4,13 +4,20 @@ import Photo from "../../components/Photo";
 import Reveal from "../../components/Reveal";
 import { useSite } from "../../context/SiteContext";
 import { naira } from "../../utils/format";
+import useEarlyBird from "../../hooks/useEarlyBird";
+import Countdown from "../../components/Countdown";
+import YouTubeEmbed from "../../components/YouTubeEmbed";
+
+// Paste the YouTube link (watch, youtu.be, shorts or embed URL) between the quotes. Empty = the video section is hidden.
+const PROMO_VIDEO_URL = "https://youtu.be/9WreKXrA9zA?si=MBVF0OjbcegN4gI4";
 import { Eyebrow, Stats, ProgrammeCards, FeatureCards, Steps, Testimonials, Pricing, Faq, CtaBanner, FounderBlock, RiskNote } from "../../components/sections";
 
 export default function Home() {
   const { settings: s, course } = useSite();
+  const eb = useEarlyBird(course);
   return (
     <>
-      <Seo title="" path="/" description="A structured 6-week forex training programme by Steph. Learn the fundamentals, MT5, chart reading and risk management. Early-bird ₦30,000." image={s.hero_image}
+      <Seo title="" path="/" description="A structured 6-week forex training programme by Steph. Learn the fundamentals, MT5, chart reading and risk management." image={s.hero_image}
         jsonLd={{ "@context": "https://schema.org", "@type": "Course", name: course.title, description: course.description, provider: { "@type": "Organization", name: s.brand_name } }} />
       <section className="hero"><div className="wrap hero-grid">
         <div className="hero-copy">
@@ -18,9 +25,10 @@ export default function Home() {
           <h1>6 Weeks to Understanding the Forex Market</h1>
           <p className="lead">Learn the fundamentals of forex trading, understand market movements, develop practical trading skills and trade with greater confidence.</p>
           <div className="price-line">
-            <strong>{naira(course.price)}</strong>{course.promo_active && <span className="badge">Early-Bird</span>}
-            {course.promo_active && <s>Regular promotional price: {naira(course.regular_price)}</s>}
+            <strong>{naira(eb.price)}</strong>{eb.active && <span className="badge">Early-Bird</span>}
+            {eb.active && <s>Regular promotional price: {naira(eb.regularPrice)}</s>}
           </div>
+          <Countdown eb={eb} />
           <div className="ctas"><Button to="/enrol">Enrol Now</Button><Button to="/course" variant="ghost">See What You'll Learn</Button></div>
         </div>
         <div className="hero-media">
@@ -37,6 +45,13 @@ export default function Home() {
         <Reveal><Eyebrow>Welcome</Eyebrow><h2>Learn forex without feeling overwhelmed.</h2>
           <p className="muted">{s.brand_name} was created to make forex easier to understand for beginners through structured lessons, practical demonstrations, trading guidance and ongoing support.</p></Reveal>
       </div></section>
+
+      {PROMO_VIDEO_URL && (
+        <section className="video-sec"><div className="wrap"><Reveal className="video-wrap">
+          <Eyebrow>Watch</Eyebrow><h2>See what the programme is about.</h2>
+          <YouTubeEmbed url={PROMO_VIDEO_URL} title={`${s.brand_name} introduction`} />
+        </Reveal></div></section>
+      )}
 
       <FounderBlock />
 

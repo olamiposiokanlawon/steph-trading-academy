@@ -4,6 +4,12 @@ import { ErrorState, Loading, Notice } from "../../components/States";
 import useAsync from "../../hooks/useAsync";
 import { admin } from "../../services/api";
 
+const toLocalInput = (iso) => {
+  if (!iso) return "";
+  const d = new Date(iso), p = (n) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
+};
+
 function CourseForm({ course, onSaved }) {
   const [f, setF] = useState(course || { title: "", slug: "", description: "", early_bird_price: 30000, regular_price: 50000, promo_active: true, duration_weeks: 6, is_published: true });
   const [m, setM] = useState(null);
@@ -22,6 +28,9 @@ function CourseForm({ course, onSaved }) {
         <Field label="Regular price (₦)" type="number" min="1" value={f.regular_price} onChange={set("regular_price")} error={er.regular_price} /></div>
       <div className="grid2"><Field label="Duration (weeks)" type="number" min="1" value={f.duration_weeks} onChange={set("duration_weeks")} />
         <Field label="URL slug" value={f.slug} onChange={set("slug")} error={er.slug} /></div>
+      <Field label="Early-bird ends (date & time)" type="datetime-local" value={toLocalInput(f.early_bird_ends_at)}
+        onChange={(e) => setF({ ...f, early_bird_ends_at: e.target.value ? new Date(e.target.value).toISOString() : null })} error={er.early_bird_ends_at}
+        hint="Uses this computer's timezone. Drives the website countdown; after this moment the regular price is charged automatically. Leave empty for no countdown." />
       <label className="check"><input type="checkbox" checked={f.promo_active} onChange={set("promo_active")} /> Early-bird promotion active (students pay the early-bird price; turn off to charge the regular price)</label>
       <label className="check"><input type="checkbox" checked={f.is_published} onChange={set("is_published")} /> Published (visible on the website and open for enrolment)</label>
       {m?.ok && <Notice>{m.ok}</Notice>}{m?.err && !Object.keys(er).length && <Notice kind="error">{m.err.message}</Notice>}

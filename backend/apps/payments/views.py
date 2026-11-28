@@ -67,7 +67,7 @@ class InitializeView(Payments):
             p.save()
             if str(e) == "not_configured":
                 raise Unavailable("Online payment isn't switched on yet. Please choose bank transfer or contact support.")
-            raise Unavailable("We couldn't start your payment. Please try again or contact support.")
+            raise Unavailable("We couldn't start your payment. Please try again or contact support.")  # real cause is in the server log + Payment.failure_reason
         return Response({"reference": p.reference, "authorization_url": d["authorization_url"], "access_code": d["access_code"]})
 
 
@@ -77,7 +77,7 @@ class VerifyView(Payments):
             p = Payment.objects.get(reference=reference, user=request.user, method=Payment.PAYSTACK)
         except Payment.DoesNotExist:
             raise NotFound("We couldn't find that payment.")
-        if p.status == Payment.PENDING:
+        if p.status in (Payment.PENDING, Payment.ABANDONED, Payment.FAILED) and p.flag != "needs_review":
             try:
                 data = paystack.verify(reference)
             except paystack.PaystackError:

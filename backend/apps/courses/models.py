@@ -22,13 +22,20 @@ class Course(models.Model):
     early_bird_price = models.DecimalField(max_digits=10, decimal_places=2, default=Decimal("30000"))
     regular_price = models.DecimalField(max_digits=10, decimal_places=2, default=Decimal("50000"))
     promo_active = models.BooleanField(default=True)
+    early_bird_ends_at = models.DateTimeField(null=True, blank=True)  # after this moment the regular price is charged automatically
+
     duration_weeks = models.PositiveSmallIntegerField(default=6)
     is_published = models.BooleanField(default=True)
 
     @property
-    def current_price(self):
-        return self.early_bird_price if self.promo_active else self.regular_price
+    def early_bird_active(self):
+        if not self.promo_active:
+            return False
+        return not (self.early_bird_ends_at and timezone.now() >= self.early_bird_ends_at)
 
+    @property
+    def current_price(self):
+        return self.early_bird_price if self.early_bird_active else self.regular_price
     @property
     def amount_kobo(self):
         return int(self.current_price * 100)

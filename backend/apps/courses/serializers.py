@@ -8,6 +8,7 @@ ALLOWED_EXT = {".pdf", ".doc", ".docx", ".xls", ".xlsx", ".ppt", ".pptx", ".zip"
 
 class CourseSerializer(serializers.ModelSerializer):
     current_price = serializers.DecimalField(max_digits=10, decimal_places=2, read_only=True)
+    early_bird_active = serializers.BooleanField(read_only=True)
 
     class Meta:
         model = Course

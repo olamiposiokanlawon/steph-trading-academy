@@ -7,10 +7,12 @@ import { useAuth } from "../../context/AuthContext";
 import { useSite } from "../../context/SiteContext";
 import { payments } from "../../services/api";
 import { naira } from "../../utils/format";
+import useEarlyBird from "../../hooks/useEarlyBird";
 
 export default function Enrol() {
   const { user, register } = useAuth();
   const { course, enrolmentOpen } = useSite();
+  const eb = useEarlyBird(course);
   const nav = useNavigate();
   const [f, setF] = useState({ full_name: "", email: "", password: "" });
   const [method, setMethod] = useState("paystack");
@@ -70,12 +72,12 @@ export default function Enrol() {
           </fieldset>
           {!enrolmentOpen && <Notice kind="error">Enrolment isn't open yet. Please check back soon or contact support.</Notice>}
           {err && !Object.keys(err.fields || {}).length && <Notice kind="error">{err.message}{err.sessionExpired && <> <Link to="/student/login" state={{ from: "/enrol" }}>Log in</Link></>}</Notice>}
-          <button className="btn gold block" disabled={busy || !enrolmentOpen}>{busy ? "Please wait…" : method === "bank" ? "Show bank details" : `Pay ${naira(course.price)} securely`}</button>
+          <button className="btn gold block" disabled={busy || !enrolmentOpen}>{busy ? "Please wait…" : method === "bank" ? "Show bank details" : `Pay ${naira(eb.price)} securely`}</button>
         </form>
       </div>
       <aside className="sum"><h3>Order summary</h3>
-        <div className="row"><span>{course.title}</span><b>{naira(course.price)}</b></div>
-        {course.promo_active && <div className="row"><span>Early-bird price</span><span className="muted"><s>{naira(course.regular_price)}</s></span></div>}
+        <div className="row"><span>{course.title}</span><b>{naira(eb.price)}</b></div>
+        {eb.active && <div className="row"><span>Early-bird price</span><span className="muted"><s>{naira(eb.regularPrice)}</s></span></div>}
         <p className="note">Payments are processed securely by Paystack. Card details never touch our servers. Trading involves risk; no profits are guaranteed.</p>
       </aside>
     </div>

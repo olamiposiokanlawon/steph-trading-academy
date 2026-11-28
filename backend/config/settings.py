@@ -148,8 +148,14 @@ REST_FRAMEWORK = {
 }
 
 # ---- Paystack ----
-PAYSTACK_SECRET_KEY = env("PAYSTACK_SECRET_KEY", "")
-PAYSTACK_PUBLIC_KEY = env("PAYSTACK_PUBLIC_KEY", "")
+
+def _clean_secret(v):
+    """Render values often arrive with quotes, spaces or a trailing newline, which silently breaks 'Authorization: Bearer ...'."""
+    return (v or "").strip().strip('"').strip("'").strip()
+
+
+PAYSTACK_SECRET_KEY = _clean_secret(env("PAYSTACK_SECRET_KEY", ""))
+PAYSTACK_PUBLIC_KEY = _clean_secret(env("PAYSTACK_PUBLIC_KEY", ""))
 
 # ---- Email (any SMTP provider: Resend, Brevo, Mailgun, Postmark, Zoho...) ----
 EMAIL_HOST = env("EMAIL_HOST", "")
@@ -158,7 +164,10 @@ if EMAIL_HOST:
     EMAIL_PORT = int(env("EMAIL_PORT", "587"))
     EMAIL_HOST_USER = env("EMAIL_HOST_USER", "")
     EMAIL_HOST_PASSWORD = env("EMAIL_HOST_PASSWORD", env("EMAIL_API_KEY", ""))
-    EMAIL_USE_TLS = env("EMAIL_USE_TLS", "True").lower() == "true"
+    EMAIL_USE_SSL = env("EMAIL_USE_SSL", "False").lower() == "true"            # port 465 = implicit SSL
+    EMAIL_USE_TLS = env("EMAIL_USE_TLS", "True").lower() == "true" and not EMAIL_USE_SSL  # ports 587/2525 = STARTTLS
+    EMAIL_TIMEOUT = int(env("EMAIL_TIMEOUT", "10"))  # Django's default is NO timeout: a blocked port hangs the worker until it is killed
+
 else:
     EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"  # prints emails in the terminal
 DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", "Steph Trading Academy <no-reply@example.com>")
