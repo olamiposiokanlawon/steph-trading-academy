@@ -9,7 +9,7 @@ import Countdown from "../../components/Countdown";
 import YouTubeEmbed from "../../components/YouTubeEmbed";
 
 // Paste the YouTube link (watch, youtu.be, shorts or embed URL) between the quotes. Empty = the video section is hidden.
-const PROMO_VIDEO_URL = "https://youtu.be/9WreKXrA9zA?si=MBVF0OjbcegN4gI4";
+const PROMO_VIDEO_URL = "https://youtu.be/34YMbqFvn8E?si=QwA9wOdGak6Jjdy6";
 import { Eyebrow, Stats, ProgrammeCards, FeatureCards, Steps, Testimonials, Pricing, Faq, CtaBanner, FounderBlock, RiskNote } from "../../components/sections";
 
 export default function Home() {
