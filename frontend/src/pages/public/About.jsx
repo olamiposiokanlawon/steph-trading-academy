@@ -3,7 +3,7 @@ import Button from "../../components/Button";
 import Photo from "../../components/Photo";
 import Reveal from "../../components/Reveal";
 import { useSite } from "../../context/SiteContext";
-import { Eyebrow, SocialLinks, CtaBanner, RiskNote } from "../../components/sections";
+import { Eyebrow, SocialLinks, CtaBanner, Accomplishments, RiskNote } from "../../components/sections";
 
 export default function About() {
   const { settings: s } = useSite();
@@ -21,6 +21,7 @@ export default function About() {
         </Reveal>
         <Photo className="about-photo" src={s.about_image} eager label={`${s.founder_name} — portrait`} alt={`${s.founder_name}, founder of ${s.brand_name}`} />
       </div></section>
+      <Accomplishments />
       <section className="values"><div className="wrap">
         <Reveal><Eyebrow>How the academy works</Eyebrow><h2>Clear teaching. Honest expectations.</h2></Reveal>
         <div className="feat-grid three">

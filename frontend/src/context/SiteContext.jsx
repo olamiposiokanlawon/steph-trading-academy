@@ -24,6 +24,7 @@ export function SiteProvider({ children }) {
   const value = useMemo(() => ({
     settings: data?.settings || DEFAULT_SITE.settings, course: data?.course || FALLBACK_COURSE, testimonials: data?.testimonials || [],
     error, loaded, reload: load, enrolmentOpen: !(loaded && !error && !data?.course),
+    accomplishments: data?.accomplishments || [], services: data?.services || [],
   }), [data, error, loaded, load]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

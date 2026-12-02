@@ -3,7 +3,7 @@ import Button from "../../components/Button";
 import Reveal from "../../components/Reveal";
 import { useSite } from "../../context/SiteContext";
 import { INCLUDES } from "../../content/copy";
-import { Eyebrow, ProgrammeCards, Timeline, FeatureCards, Steps, Pricing, Faq, CtaBanner, RiskNote } from "../../components/sections";
+import { Eyebrow, ProgrammeCards, Timeline, FeatureCards, Services, Steps, Pricing, Faq, CtaBanner, RiskNote } from "../../components/sections";
 
 export default function Course() {
   const { course } = useSite();
@@ -23,6 +23,7 @@ export default function Course() {
       <section className="dark how"><div className="wrap"><Reveal><Eyebrow>How it works</Eyebrow><h2>Simple from the start.</h2></Reveal><Steps /></div></section>
       <section><div className="wrap"><Reveal className="sec-head"><Eyebrow>What you'll get</Eyebrow><h2>Everything in one place.</h2></Reveal><FeatureCards /></div></section>
       <Pricing />
+      <Services />
       <section className="faq-sec"><div className="wrap"><Reveal><Eyebrow>FAQs</Eyebrow><h2>Good questions.</h2></Reveal><Faq /></div></section>
       <CtaBanner /><RiskNote />
     </>

@@ -3,7 +3,7 @@ import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 
 const LINKS = [["/admin", "Overview", true], ["/admin/students", "Students"], ["/admin/payments", "Payments"], ["/admin/courses", "Course"],
-  ["/admin/modules", "Modules & lessons"], ["/admin/testimonials", "Testimonials"], ["/admin/settings", "Settings"], ["/admin/diagnostics", "System check"]];
+  ["/admin/modules", "Modules & lessons"], ["/admin/testimonials", "Testimonials"], ["/admin/accomplishments", "Accomplishments"], ["/admin/services", "Pricing options"], ["/admin/settings", "Settings"], ["/admin/diagnostics", "System check"]];
 
 export default function AdminLayout() {
   const { user, logout } = useAuth();

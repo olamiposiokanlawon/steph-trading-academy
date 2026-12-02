@@ -1,6 +1,6 @@
 import re
 from rest_framework import serializers
-from .models import AcademySettings
+from .models import AcademySettings, ServiceOffer
 
 HEX = re.compile(r"^#[0-9a-fA-F]{6}$")
 PUBLIC = ["brand_name", "founder_name", "founder_quote", "logo", "hero_image", "about_image", "band_image",
@@ -25,3 +25,12 @@ class PublicSettingsSerializer(SettingsSerializer):
     class Meta:
         model = AcademySettings
         fields = [f for f in PUBLIC if not f.startswith("bank_")]
+class ServiceOfferSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = ServiceOffer
+        fields = ["id", "name", "description", "price", "currency", "note", "is_active", "order"]
+
+    def validate_price(self, v):
+        if v <= 0:
+            raise serializers.ValidationError("Price must be greater than zero.")
+        return v

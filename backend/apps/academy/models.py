@@ -36,3 +36,20 @@ class AcademySettings(models.Model):
     def load(cls):
         obj, _ = cls.objects.get_or_create(pk=1)
         return obj
+class ServiceOffer(models.Model):
+    """Extra paid services shown on the website (classes, mentorship). Edited in Admin > Pricing options."""
+    NGN, USD = "NGN", "USD"
+    CURRENCIES = [(NGN, "Nigerian naira (₦)"), (USD, "US dollars ($)")]
+    name = models.CharField(max_length=120)
+    description = models.TextField(blank=True)
+    price = models.DecimalField(max_digits=10, decimal_places=2)
+    currency = models.CharField(max_length=3, choices=CURRENCIES, default=NGN)
+    note = models.CharField(max_length=40, blank=True)  # small badge, e.g. "Group"
+    is_active = models.BooleanField(default=True)
+    order = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        ordering = ["order", "id"]
+
+    def __str__(self):
+        return f"{self.name} ({self.currency} {self.price})"

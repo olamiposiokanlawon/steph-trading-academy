@@ -31,6 +31,8 @@ const Courses = lazy(() => import("./pages/admin/Courses"));
 const Modules = lazy(() => import("./pages/admin/Modules"));
 const Payments = lazy(() => import("./pages/admin/Payments"));
 const Testimonials = lazy(() => import("./pages/admin/Testimonials"));
+const Accomplishments = lazy(() => import("./pages/admin/Accomplishments"));
+const ServiceOptions = lazy(() => import("./pages/admin/Services"));
 const Settings = lazy(() => import("./pages/admin/Settings"));
 const Diagnostics = lazy(() => import("./pages/admin/Diagnostics"));
 
@@ -72,6 +74,8 @@ export default function App() {
             <Route path="modules" element={<Modules />} />
             <Route path="payments" element={<Payments />} />
             <Route path="testimonials" element={<Testimonials />} />
+            <Route path="accomplishments" element={<Accomplishments />} />
+            <Route path="services" element={<ServiceOptions />} />
             <Route path="settings" element={<Settings />} />
             <Route path="diagnostics" element={<Diagnostics />} />
           </Route>

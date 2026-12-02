@@ -68,3 +68,39 @@ class HealthAndCacheTests(TestCase):
         r = c.get("/api/admin/diagnostics/")
         self.assertEqual(r.status_code, 200)
         self.assertNotIn("sk_", r.content.decode())
+class ServicesAndProofTests(TestCase):
+    def test_default_services_seeded_once_and_exposed_with_currency(self):
+        from apps.academy.models import ServiceOffer
+        bootstrap(); bootstrap()
+        self.assertEqual(ServiceOffer.objects.count(), 3)
+        got = {s["name"]: (float(s["price"]), s["currency"]) for s in APIClient().get("/api/site/").json()["services"]}
+        self.assertEqual(got["One-on-One Class"], (100000.0, "NGN"))
+        self.assertEqual(got["Group Mentorship / Strategy"], (250.0, "USD"))
+        self.assertEqual(got["One-on-One Mentorship / Strategy"], (500.0, "USD"))
+
+    def test_inactive_service_is_hidden_and_admin_edits_survive_bootstrap(self):
+        from apps.academy.models import ServiceOffer
+        bootstrap()
+        ServiceOffer.objects.filter(name="One-on-One Class").update(is_active=False, price=120000)
+        bootstrap()
+        names = [s["name"] for s in APIClient().get("/api/site/").json()["services"]]
+        self.assertNotIn("One-on-One Class", names)
+        self.assertEqual(float(ServiceOffer.objects.get(name="One-on-One Class").price), 120000.0)
+
+    def test_testimonial_needs_text_or_screenshot_and_accomplishments_are_public(self):
+        from apps.testimonials.serializers import TestimonialSerializer
+        from apps.testimonials.models import Accomplishment
+        self.assertFalse(TestimonialSerializer(data={"name": "A", "text": ""}).is_valid())
+        self.assertTrue(TestimonialSerializer(data={"name": "A", "text": "Great"}).is_valid())
+        Accomplishment.objects.create(title="Hosted a workshop", is_published=True)
+        Accomplishment.objects.create(title="Hidden", is_published=False)
+        titles = [a["title"] for a in APIClient().get("/api/site/").json()["accomplishments"]]
+        self.assertEqual(titles, ["Hosted a workshop"])
+
+    def test_admin_api_for_services_and_accomplishments_is_admin_only(self):
+        c = APIClient()
+        for url in ("/api/admin/services/", "/api/admin/accomplishments/"):
+            self.assertEqual(c.get(url).status_code, 401)
+        c.force_login(User.objects.create_user("s@x.com", "Passw0rd!x", full_name="S"))
+        for url in ("/api/admin/services/", "/api/admin/accomplishments/"):
+            self.assertEqual(c.get(url).status_code, 403)

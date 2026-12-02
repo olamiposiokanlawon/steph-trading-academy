@@ -1,6 +1,6 @@
 """Idempotent production bootstrap: safe to run on EVERY deploy (no Render Shell needed)."""
 import os
-from apps.academy.models import AcademySettings
+from apps.academy.models import AcademySettings, ServiceOffer
 from apps.users.models import User, StudentProfile
 from .models import Course, Module
 
@@ -67,8 +67,24 @@ def ensure_admin():
         user.save()
     return [f"Admin: {email} exists" + (f"; updated {', '.join(changed)}." if changed else "; no change.")]
 
+DEFAULT_SERVICES = [  # (name, description, price, currency, note, order)
+    ("One-on-One Class", "A private one-on-one class with Steph.", 100000, "NGN", "", 1),
+    ("Group Mentorship / Strategy", "Mentorship and strategy sessions in a group.", 250, "USD", "Group", 2),
+    ("One-on-One Mentorship / Strategy", "Private mentorship and strategy sessions with Steph.", 500, "USD", "One-on-one", 3),
+]
+
+
+def ensure_services():
+    """Creates the three offers only when NONE exist, so edits made in the admin panel are never overwritten."""
+    if ServiceOffer.objects.exists():
+        return ["Services: already present (no change)."]
+    for name, desc, price, cur, note, order in DEFAULT_SERVICES:
+        ServiceOffer.objects.create(name=name, description=desc, price=price, currency=cur, note=note, order=order)
+    return ["Services: created the 3 default pricing options."]
+
+
 
 def bootstrap(publish_existing=False):
     AcademySettings.load()
     course, log = ensure_course(publish_existing or flag("PUBLISH_COURSE"))
-    return course, log + ensure_admin()
+    return course, log + ensure_services() + ensure_admin()

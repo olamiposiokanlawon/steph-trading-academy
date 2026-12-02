@@ -6,16 +6,16 @@ from rest_framework.exceptions import ValidationError
 from rest_framework.parsers import FormParser, JSONParser, MultiPartParser
 from rest_framework.response import Response
 from rest_framework.views import APIView
-from apps.academy.models import AcademySettings
-from apps.academy.serializers import SettingsSerializer
+from apps.academy.models import AcademySettings, ServiceOffer
+from apps.academy.serializers import SettingsSerializer, ServiceOfferSerializer
 from apps.core.permissions import IsAdminRole
 from apps.courses.models import Course, Module, Lesson, Resource, LessonProgress
 from apps.courses.serializers import CourseSerializer, ModuleSerializer, LessonSerializer, ResourceSerializer
 from apps.enrollments.models import Enrollment, set_enrollment
 from apps.payments import services
 from apps.payments.models import Payment
-from apps.testimonials.models import Testimonial
-from apps.testimonials.serializers import TestimonialSerializer
+from apps.testimonials.models import Testimonial, Accomplishment
+from apps.testimonials.serializers import TestimonialSerializer, AccomplishmentSerializer
 from apps.users.models import User
 
 
@@ -180,3 +180,13 @@ class SettingsView(AdminMixin, APIView):
         s.is_valid(raise_exception=True)
         s.save()
         return Response(s.data)
+class ServiceOfferViewSet(AdminMixin, ReorderMixin, viewsets.ModelViewSet):
+    queryset = ServiceOffer.objects.all()
+    serializer_class = ServiceOfferSerializer
+    pagination_class = None
+
+
+class AccomplishmentViewSet(AdminMixin, ReorderMixin, viewsets.ModelViewSet):
+    queryset = Accomplishment.objects.all()
+    serializer_class = AccomplishmentSerializer
+    pagination_class = None

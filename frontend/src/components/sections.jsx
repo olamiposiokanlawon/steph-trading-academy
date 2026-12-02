@@ -86,21 +86,8 @@ export function Steps() {
   return <div className="steps">{STEPS.map(([t, d], i) => <Reveal key={t} delay={i * 80}><span className="num">0{i + 1}</span><h3>{t}</h3><p>{d}</p></Reveal>)}</div>;
 }
 
-export function Testimonials() {
-  const { testimonials } = useSite();
-  return (
-    <section className="tsec"><div className="wrap">
-      <Reveal><Eyebrow>Student voices</Eyebrow><h2>In their words.</h2></Reveal>
-      {testimonials.length ? (
-        <div className="tgrid">{testimonials.map((t) => (
-          <Reveal as="figure" key={t.id} className="t">
-            <blockquote>“{t.text}”</blockquote>
-            <figcaption>{t.photo && <img src={t.photo} alt="" loading="lazy" />}<span><b>{t.name}</b>{t.context && <small>{t.context}</small>}</span></figcaption>
-          </Reveal>))}</div>
-      ) : <div className="placeholder"><b>Testimonials coming soon.</b><br />Real student testimonials appear here once added in Admin → Testimonials.</div>}
-    </div></section>
-  );
-}
+
+export { Testimonials, Accomplishments, Services } from "./social-proof";
 
 export function Faq({ limit }) {
   return (

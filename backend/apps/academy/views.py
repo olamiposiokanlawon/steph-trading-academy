@@ -3,10 +3,10 @@ from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from apps.courses.models import Course
-from apps.testimonials.models import Testimonial
-from apps.testimonials.serializers import TestimonialSerializer
-from .models import AcademySettings
-from .serializers import PublicSettingsSerializer
+from apps.testimonials.models import Testimonial, Accomplishment
+from apps.testimonials.serializers import TestimonialSerializer, AccomplishmentSerializer
+from .models import AcademySettings, ServiceOffer
+from .serializers import PublicSettingsSerializer, ServiceOfferSerializer
 
 
 class PublicSiteView(APIView):
@@ -28,5 +28,22 @@ class PublicSiteView(APIView):
                              "lessons": [l.title for l in m.lessons.all() if l.is_published]} for m in course.modules.all()],
             }
         data["enrolment_open"] = course is not None
-        data["testimonials"] = TestimonialSerializer(Testimonial.objects.filter(is_published=True), many=True, context={"request": request}).data
+
+        data["testimonials"] = TestimonialSerializer(
+            Testimonial.objects.filter(is_published=True),
+            many=True,
+            context={"request": request},
+        ).data
+
+        data["accomplishments"] = AccomplishmentSerializer(
+            Accomplishment.objects.filter(is_published=True),
+            many=True,
+            context={"request": request},
+        ).data
+
+        data["services"] = ServiceOfferSerializer(
+            ServiceOffer.objects.filter(is_active=True),
+            many=True,
+        ).data
+
         return Response(data)

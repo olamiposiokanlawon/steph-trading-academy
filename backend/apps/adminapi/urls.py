@@ -11,5 +11,7 @@ router.register("lessons", v.LessonViewSet, basename="admin-lessons")
 router.register("resources", v.ResourceViewSet, basename="admin-resources")
 router.register("payments", v.PaymentViewSet, basename="admin-payments")
 router.register("testimonials", v.TestimonialViewSet, basename="admin-testimonials")
+router.register("services", v.ServiceOfferViewSet, basename="admin-services")
+router.register("accomplishments", v.AccomplishmentViewSet, basename="admin-accomplishments")
 
 urlpatterns = [path("dashboard/", v.DashboardView.as_view()), path("settings/", v.SettingsView.as_view()), path("diagnostics/", DiagnosticsView.as_view())] + router.urls
