@@ -91,14 +91,19 @@ def ensure_services():
         )
 
         if was_created:
+            print(f"CREATED SERVICE: {name}")
             created += 1
-        elif not service.is_active:
-            service.is_active = True
-            service.save(update_fields=["is_active"])
+        else:
+            print(f"SERVICE EXISTS: {name} | active={service.is_active}")
 
+            if not service.is_active:
+                service.is_active = True
+                service.save(update_fields=["is_active"])
+                print(f"ACTIVATED SERVICE: {name}")
+
+    print(f"SERVICE BOOTSTRAP COMPLETE: created={created}")
     return [f"Services: created {created} missing service(s)."]
-
-
+    
 def bootstrap(publish_existing=False):
     AcademySettings.load()
     course, log = ensure_course(publish_existing or flag("PUBLISH_COURSE"))
