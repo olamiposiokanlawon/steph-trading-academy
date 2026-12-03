@@ -75,13 +75,28 @@ DEFAULT_SERVICES = [  # (name, description, price, currency, note, order)
 
 
 def ensure_services():
-    """Creates the three offers only when NONE exist, so edits made in the admin panel are never overwritten."""
-    if ServiceOffer.objects.exists():
-        return ["Services: already present (no change)."]
-    for name, desc, price, cur, note, order in DEFAULT_SERVICES:
-        ServiceOffer.objects.create(name=name, description=desc, price=price, currency=cur, note=note, order=order)
-    return ["Services: created the 3 default pricing options."]
+    created = 0
 
+    for name, desc, price, cur, note, order in DEFAULT_SERVICES:
+        service, was_created = ServiceOffer.objects.get_or_create(
+            name=name,
+            defaults={
+                "description": desc,
+                "price": price,
+                "currency": cur,
+                "note": note,
+                "order": order,
+                "is_active": True,
+            },
+        )
+
+        if was_created:
+            created += 1
+        elif not service.is_active:
+            service.is_active = True
+            service.save(update_fields=["is_active"])
+
+    return [f"Services: created {created} missing service(s)."]
 
 
 def bootstrap(publish_existing=False):
